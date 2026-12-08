@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampusConnect | Event Management</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top">
+  <div><p class="eyebrow">DAA MINI PROJECT</p><h1>CampusConnect</h1><p class="sub">College Event Management & Venue Allocation</p></div>
+  <form method="post" action="{{ url_for('reset_demo') }}"><button class="secondary">Load Demo Data</button></form>
+</header>
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}{% for category, message in messages %}<div class="notice {{ category }}">{{ message }}</div>{% endfor %}{% endif %}
+  {% endwith %}
+  <section class="actions">
+    <div><h2>Scheduling dashboard</h2><p>Manage events, venues and time-slot allocations.</p></div>
+    <form method="post" action="{{ url_for('run_schedule') }}"><button>Run Scheduler</button></form>
+  </section>
+  <section class="stats">
+    <article><span>Total events</span><strong>{{ events|length }}</strong></article>
+    <article><span>Available venues</span><strong>{{ venues|length }}</strong></article>
+    <article><span>Allocated events</span><strong>{{ events|selectattr('scheduled')|list|length }}</strong></article>
+  </section>
+  <section class="panel">
+    <h2>Event schedule</h2>
+    {% if events %}
+    <div class="table-wrap"><table><thead><tr><th>Event</th><th>Date</th><th>Time</th><th>Attendees</th><th>Priority</th><th>Venue</th><th>Status</th></tr></thead><tbody>
+    {% for e in events %}<tr><td>{{ e.title }}</td><td>{{ e.event_date }}</td><td>{{ e.start_time }}–{{ e.end_time }}</td><td>{{ e.attendees }}</td><td>{{ e.priority }}</td><td>{{ e.venue_name or "—" }}</td><td><span class="pill {{ 'ok' if e.scheduled else 'pending' }}">{{ "Allocated" if e.scheduled else "Pending" }}</span></td></tr>{% endfor %}
+    </tbody></table></div>
+    {% else %}<p class="empty">No events yet. Add an event or load demo data.</p>{% endif %}
+  </section>
+  <div class="two">
+    <section class="panel">
+      <h2>Add an event</h2>
+      <form class="form" method="post" action="{{ url_for('add_event') }}">
+        <label>Event title<input name="title" required placeholder="e.g. Annual Tech Fest"></label>
+        <label>Date<input name="event_date" type="date" required></label>
+        <div class="pair"><label>Start<input name="start_time" type="time" required></label><label>End<input name="end_time" type="time" required></label></div>
+        <div class="pair"><label>Expected attendees<input name="attendees" type="number" min="1" required></label><label>Priority (1–5)<input name="priority" type="number" min="1" max="5" value="3"></label></div>
+        <button type="submit">Add Event</button>
+      </form>
+    </section>
+    <section class="panel">
+      <h2>Add a venue</h2>
+      <form class="form" method="post" action="{{ url_for('add_venue') }}">
+        <label>Venue name<input name="name" required placeholder="e.g. Main Auditorium"></label>
+        <label>Seating capacity<input name="capacity" type="number" min="1" required></label>
+        <button type="submit">Add Venue</button>
+      </form>
+      <h3>Registered venues</h3>
+      {% for v in venues %}<div class="venue"><span>{{ v.name }}</span><b>{{ v.capacity }} seats</b></div>{% else %}<p class="empty">No venues added.</p>{% endfor %}
+    </section>
+  </div>
+  <p class="foot">CampusConnect · DAA Mini Project · Greedy scheduling and interval conflict detection</p>
+</main>
+</body></html>
